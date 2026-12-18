@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# The CV carries a phone number and home address: keep it out of search results.
+Disallow: /assets/Aien-Ghanbari-Adivi-CV.pdf
 
 Sitemap: https://aienghanbari.com/sitemap.xml

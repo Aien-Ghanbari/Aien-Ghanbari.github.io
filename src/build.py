@@ -205,7 +205,7 @@ write('index.html', HEAD.replace('<html lang="en">', '<html lang="en">\n<!-- Bui
 print('built index.html, assets/site.css, assets/site.js')
 
 # ---- search engines ---------------------------------------------------------
-write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + 'sitemap.xml\n')
+write('robots.txt', 'User-agent: *\nAllow: /\n# The CV carries a phone number and home address: keep it out of search results.\nDisallow: /assets/Aien-Ghanbari-Adivi-CV.pdf\n\nSitemap: ' + SITE + 'sitemap.xml\n')
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       '  <url><loc>' + SITE + '</loc></url>\n'
