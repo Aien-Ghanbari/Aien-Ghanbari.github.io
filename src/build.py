@@ -7,8 +7,12 @@ Sources (this folder):
 
 Output (repo root): index.html, assets/site.css, assets/site.js
 Run from anywhere:  python src/build.py
+
+Project links are listed in PROJECT_LINKS below. A link into GitHub is checked
+at build time and left out while it is not visible to the public (a private
+repository gives 404), so making a repository public only needs a rebuild.
 """
-import json, os, re
+import json, os, re, urllib.error, urllib.request
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
@@ -32,6 +36,43 @@ def rep(s, a, b):
 THEME = dict(ink='#0f1b33', bg='#f4f5f7', accent='#1f3a6b', accent2='#b3261e', muted='#5a6273', line='#d5d9e0',
              panel='#ffffff', rulerBg='#f4f5f7', eb=[255, 255, 255], ef=[15, 27, 51], tintA='#dde4f0', tintB='#f5dedc',
              tint0='#eef0f3', labelInk='#ffffff', mono="'JetBrains Mono', monospace", ruler=False)
+
+GH = 'https://github.com/Aien-Ghanbari/'
+
+# Each project card's links, in order. Fill in a repository here when it exists.
+PROJECT_LINKS = {
+    'anomaly': [('Report', GH + 'Anomaly-segmentation-project/blob/master/comparison/Segmentation_Report%20(1).pdf'),
+                ('GitHub', GH + 'Anomaly-segmentation-project')],
+    'maintenance': [('Paper', 'https://ieeexplore.ieee.org/abstract/document/10892744'),
+                    ('IKT 2024', 'https://www.iktconference.ir/2024')],
+    'traffic': [],
+    'eu': [('GitHub', GH + 'eu-law-multilingual-classifier')],
+}
+
+
+def public(url):
+    """True when a GitHub page can be seen without signing in."""
+    req = urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'site-build'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+
+
+def links_html(key):
+    shown = []
+    for label, url in PROJECT_LINKS[key]:
+        if url.startswith(GH) and not public(url):
+            print('hidden (not public yet):', label, url)
+            continue
+        shown.append(f'<a class="nl" href="{url}" target="_blank" rel="noopener" style="font-weight: 600">{label}</a>')
+    if not shown:
+        return ''
+    return '<div style="display: flex; gap: 18px; margin-top: auto">' + ''.join(shown) + '</div>'
+
 
 VISION = ('<canvas id="view" style="aspect-ratio: 1 / 1; width: 100%; display: block; cursor: crosshair" '
           'role="img" aria-label="Aien\'s portrait as pixels, then grayscale, then a sliding 3 by 3 filter that finds '
@@ -105,10 +146,11 @@ tpl = read('template.html')
 style, body = tpl.split('</style>', 1)
 style = style.replace('<style>', '').strip()
 body = body.strip().replace('[[VISION]]', VISION)
+body = re.sub(r'\n *\[\[LINKS:(\w+)\]\]', lambda m: (lambda h: '\n        ' + h if h else '')(links_html(m.group(1))), body)
 body = re.sub(r'<sc-if.*?</sc-if>', '<div id="eggHost"></div>', body, flags=re.S)
 body = re.sub(r'class="([^"{]*?) ?\{\{(\w+)\}\}"', r'class="\1" data-base="\1" data-cls="\2"', body)
 body = re.sub(r'style="\{\{(\w+)\}\}"', r'data-sty="\1"', body)
-assert '{{' not in body and '<sc-' not in body, 'template hole left'
+assert '{{' not in body and '<sc-' not in body and '[[' not in body, 'template hole left'
 
 write('assets/site.css', '/* Built by src/build.py from src/template.html. Edit that, not this file. */\n' + style + '\n')
 
@@ -116,6 +158,25 @@ DESC = ('Aien Ghanbari Adivi, data scientist in Turin and MSc Data Science stude
         'Projects in computer vision, time series and NLP.')
 FONTS = ('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&amp;family=Inter:wght@400;500;600'
          '&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap')
+SITE = 'https://aienghanbari.com/'
+LINKEDIN = 'https://www.linkedin.com/in/aien-ghanbari-593b971ba'
+
+# Tells search engines who the page is about, so a search for the name finds it.
+PERSON = json.dumps({
+    '@context': 'https://schema.org',
+    '@graph': [
+        {'@type': 'WebSite', '@id': SITE + '#website', 'url': SITE, 'name': 'Aien Ghanbari',
+         'alternateName': 'Aien Ghanbari Adivi'},
+        {'@type': 'Person', '@id': SITE + '#person', 'name': 'Aien Ghanbari Adivi',
+         'alternateName': 'Aien Ghanbari', 'url': SITE, 'image': SITE + 'assets/img/aien.jpg',
+         'jobTitle': 'Data scientist',
+         'address': {'@type': 'PostalAddress', 'addressLocality': 'Turin', 'addressCountry': 'IT'},
+         'affiliation': {'@type': 'CollegeOrUniversity', 'name': 'Politecnico di Torino'},
+         'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'University of Isfahan'},
+         'sameAs': [LINKEDIN, GH.rstrip('/')]},
+    ],
+}, ensure_ascii=False)
+
 HEAD = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -127,6 +188,10 @@ HEAD = f"""<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aien Ghanbari Adivi, data scientist">
 <meta property="og:description" content="{DESC}">
+<meta property="og:url" content="{SITE}">
+<meta property="og:image" content="{SITE}assets/img/aien.jpg">
+<link rel="canonical" href="{SITE}">
+<script type="application/ld+json">{PERSON}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,3 +203,10 @@ HEAD = f"""<!doctype html>
 """
 write('index.html', HEAD.replace('<html lang="en">', '<html lang="en">\n<!-- Built by src/build.py from src/template.html. Edit that, not this file. -->', 1) + body + '\n</body>\n</html>\n')
 print('built index.html, assets/site.css, assets/site.js')
+
+# ---- search engines ---------------------------------------------------------
+write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + 'sitemap.xml\n')
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      '  <url><loc>' + SITE + '</loc></url>\n'
+      '</urlset>\n')
