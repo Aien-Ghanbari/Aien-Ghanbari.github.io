@@ -1,6 +1,7 @@
   setupExtras() {
     const rm = this.rmx = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const ids = ['about', 'projects', 'edu', 'work', 'skills'];
+    const once = { edu: 1, work: 1, skills: 1 };
     this.mt0 = performance.now();
     if (rm || !('IntersectionObserver' in window)) this.setState({ on: { about: 1, projects: 1, edu: 1, work: 1, skills: 1 } });
     else {
@@ -9,7 +10,7 @@
         if (e.isIntersecting && e.intersectionRatio >= 0.15 && !cur) {
           if (id === 'projects') this.mt0 = performance.now();
           this.setState((s) => ({ on: Object.assign({}, s.on, { [id]: 1 }) }));
-        } else if (!e.isIntersecting && cur) this.setState((s) => ({ on: Object.assign({}, s.on, { [id]: 0 }) }));
+        } else if (!e.isIntersecting && cur && !once[id]) this.setState((s) => ({ on: Object.assign({}, s.on, { [id]: 0 }) }));
       }), { threshold: [0, 0.15, 0.3] });
       ids.forEach((id) => { const el = document.getElementById(id); if (el) this.io.observe(el); });
     }
