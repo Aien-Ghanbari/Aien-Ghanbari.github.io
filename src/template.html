@@ -77,7 +77,7 @@ h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:600 !important;l
 .wk.on .wc:nth-child(2){animation-delay:.12s}.wk.on .wc:nth-child(3){animation-delay:.24s}.wk.on .wc:nth-child(4){animation-delay:.36s}
 .per{margin:6px 0 0;font:500 12px 'JetBrains Mono',monospace;color:#1f3a6b;letter-spacing:.02em}
 .cert{display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(14px)}
-.cert.on{opacity:1;transform:none;animation:rise .6s cubic-bezier(.2,.7,.2,1) .9s both}
+.cert.on{opacity:1;transform:none;animation:rise .6s cubic-bezier(.2,.7,.2,1) .9s both}#pub.on{animation-delay:1.05s}
 .ck{font:500 12px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;color:#5a6273}
 .crow{flex-direction:row;align-items:center;gap:16px}.crow .logo.lg{margin-bottom:0}
 .wk .logo{transition:border-color .4s ease .3s}.wk.on .logo{border-style:solid;border-color:#cfd4dd}
@@ -151,7 +151,7 @@ h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:600 !important;l
         <canvas id="mini0" class="mini" role="img" aria-label="A vibration signal drifts upward, and the model flags a failure before it crosses the limit"></canvas>
         <p style="margin: 4px 0 0; font-size: 14px; color: #5a6273">Time series · IEEE paper, 2024</p>
         <h3 style="margin: 0; font-size: 24px; line-height: 1.15">Predictive maintenance with LSTM</h3>
-        <p style="margin: 0">Predicts machine failures from sensor data, using an LSTM with adaptive windowing. Presented at the 15th IKT conference and published by IEEE.</p>
+        <p style="margin: 0">Predicts machine failures from logged machine events, using an LSTM with adaptive windowing. Presented at the 15th IKT conference and published by IEEE.</p>
         [[LINKS:maintenance]]
       </article>
       <article class="card" data-det="project 0.92" style="background: #ffffff; border-radius: 2px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
@@ -163,9 +163,9 @@ h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:600 !important;l
       </article>
       <article class="card" data-det="project 0.90" style="background: #ffffff; border-radius: 2px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
         <canvas id="mini2" class="mini" role="img" aria-label="The same legal sentence in English, Italian and German; its key words light up and each is labelled fisheries"></canvas>
-        <p style="margin: 4px 0 0; font-size: 14px; color: #5a6273">NLP · in progress</p>
+        <p style="margin: 4px 0 0; font-size: 14px; color: #5a6273">NLP · personal project, 2026</p>
         <h3 style="margin: 0; font-size: 24px; line-height: 1.15">EU law multilingual classifier</h3>
-        <p style="margin: 0">Sorts EU legal documents by topic, whatever language they are written in.</p>
+        <p style="margin: 0">Tags EU laws with 21 topics in five languages. My fine-tuned XLM-R reaches 0.79 micro-F1 and beats a local Mistral 7B by 30 points, at about 700× the speed.</p>
         [[LINKS:eu]]
       </article>
     </div>
