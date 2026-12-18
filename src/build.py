@@ -201,11 +201,17 @@ HEAD = f"""<!doctype html>
 </head>
 <body>
 """
+# Stamp the asset links with a content hash: Pages lets browsers cache them for
+# 10 minutes, and a new address makes a reload fetch the new file at once.
+import hashlib
+def stamp(rel):
+    with open(os.path.join(ROOT, rel), 'rb') as f: return rel + '?v=' + hashlib.sha256(f.read()).hexdigest()[:10]
+HEAD = HEAD.replace('"assets/site.css"', '"' + stamp('assets/site.css') + '"').replace('"assets/site.js"', '"' + stamp('assets/site.js') + '"')
 write('index.html', HEAD.replace('<html lang="en">', '<html lang="en">\n<!-- Built by src/build.py from src/template.html. Edit that, not this file. -->', 1) + body + '\n</body>\n</html>\n')
 print('built index.html, assets/site.css, assets/site.js')
 
 # ---- search engines ---------------------------------------------------------
-write('robots.txt', 'User-agent: *\nAllow: /\n# The CV carries a phone number and home address: keep it out of search results.\nDisallow: /assets/Aien-Ghanbari-Adivi-CV.pdf\n\nSitemap: ' + SITE + 'sitemap.xml\n')
+write('robots.txt', 'User-agent: *\nAllow: /\n# The CV carries a phone number: keep it out of search results.\nDisallow: /assets/Aien-Ghanbari-Adivi-CV.pdf\n\nSitemap: ' + SITE + 'sitemap.xml\n')
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       '  <url><loc>' + SITE + '</loc></url>\n'
